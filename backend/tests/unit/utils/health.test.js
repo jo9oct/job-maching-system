@@ -4,6 +4,13 @@ import request from 'supertest';
 import app from '../../../src/app.js';
 
 describe('Health endpoint', () => {
+  test('HEAD / should support root-path platform health checks', async () => {
+    await request(app)
+      .head('/')
+      .expect('Content-Type', /json/)
+      .expect(200);
+  });
+
   test('GET /api/v1/health should return the API v1 health response', async () => {
     const response = await request(app)
       .get('/api/v1/health')

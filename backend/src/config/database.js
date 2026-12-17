@@ -36,7 +36,6 @@ const disconnectDatabase = async () => {
 
   await mongoose.disconnect();
   connectionPromise = null;
-  console.log('MongoDB disconnected.');
 };
 
 mongoose.connection.on('error', (error) => {

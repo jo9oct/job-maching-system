@@ -43,7 +43,7 @@ app.use(
   })
 );
 
-app.get('/health', (req, res) => {
+const healthCheck = (req, res) => {
   res.status(200).json({
     success: true,
     message: 'API is healthy',
@@ -53,7 +53,10 @@ app.get('/health', (req, res) => {
       timestamp: new Date().toISOString(),
     },
   });
-});
+};
+
+app.get('/', healthCheck);
+app.get('/health', healthCheck);
 
 app.get('/api/v1/docs', (req, res) => {
   res.status(200).json({
