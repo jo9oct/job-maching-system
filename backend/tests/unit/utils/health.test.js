@@ -4,6 +4,22 @@ import request from 'supertest';
 import app from '../../../src/app.js';
 
 describe('Health endpoint', () => {
+  test('GET /api/v1/health should return the API v1 health response', async () => {
+    const response = await request(app)
+      .get('/api/v1/health')
+      .expect('Content-Type', /json/)
+      .expect(200);
+
+    expect(response.body).toEqual({
+      success: true,
+      message: 'Backend is healthy',
+      timestamp: expect.any(String),
+    });
+    expect(new Date(response.body.timestamp).toISOString()).toBe(
+      response.body.timestamp
+    );
+  });
+
   test('GET /health should return a healthy response', async () => {
     const response = await request(app)
       .get('/health')

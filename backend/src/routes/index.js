@@ -19,6 +19,7 @@ import auditLogRoutes from './auditLog.routes.js';
 import platformSettingsRoutes from './platformSettings.routes.js';
 import contactRoutes from './contact.routes.js';
 import feedbackRoutes from './feedback.routes.js';
+import healthRoutes from './health.routes.js';
 
 const router = Router();
 
@@ -41,5 +42,6 @@ router.use('/audit-logs', auditLogRoutes);
 router.use('/platform-settings', platformSettingsRoutes);
 router.use('/contact', contactRoutes);
 router.use('/feedback', feedbackRoutes);
+router.use('/health', healthRoutes);
 
 export default router;
