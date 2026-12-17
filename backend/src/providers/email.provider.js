@@ -10,7 +10,7 @@ export const sendEmail = async ({
   from,
   replyTo,
 }) => {
-  if (process.env.NODE_ENV === 'test') {
+  if (env.nodeEnv === 'test') {
     return {
       messageId: 'test-email-job-id',
       accepted: [to],
@@ -21,9 +21,7 @@ export const sendEmail = async ({
   const fromAddress =
     from ||
     env.email?.from ||
-    process.env.EMAIL_FROM ||
-    process.env.EMAIL_USER ||
-    process.env.SMTP_USER;
+    env.email?.user;
 
   if (!fromAddress) {
     throw new Error('Set EMAIL_FROM or SMTP_USER to configure the sender address.');
@@ -57,7 +55,7 @@ export const sendEmail = async ({
 };
 
 export const verifyConnection = async () => {
-  if (process.env.NODE_ENV === 'test') {
+  if (env.nodeEnv === 'test') {
     return true;
   }
   try {

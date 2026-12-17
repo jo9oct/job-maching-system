@@ -89,22 +89,11 @@ const generateTxRef = () =>
     .toString('hex')}`;
 
 const getPaymentReturnOrigin = (paymentType) => {
-  const configuredOrigins = [
-    process.env.CLIENT_URL,
-    process.env.FRONT_END_BASE_URL,
-    process.env.CORS_ORIGIN,
-  ]
-    .filter(Boolean)
-    .flatMap((origin) => String(origin).split(','));
-  const returnOrigin = chapaConfig.returnUrl
-    || configuredOrigins
-      .map((origin) => origin.trim())
-      .find((origin) => origin && origin !== '*')
-    || (env.nodeEnv !== 'production' ? 'http://localhost:2050' : null);
+  const returnOrigin = chapaConfig.returnUrl || env.frontendUrl;
 
   if (!returnOrigin) {
     throw createError(
-      `Configure CHAPA_RETURN_URL, a frontend URL, or CORS_ORIGIN before starting ${paymentType} checkout.`,
+      `Configure CHAPA_RETURN_URL or FRONT_END_BASE_URL before starting ${paymentType} checkout.`,
       500,
     );
   }

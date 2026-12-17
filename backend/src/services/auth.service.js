@@ -4,6 +4,7 @@ import userRepository from '../repositories/user.repository.js';
 import generateTokenAndSetCookie from '../utils/token.utils.js';
 import { sanitizeObject } from '../utils/sanitize.utils.js';
 import platformSettingsService from './platformSettings.service.js';
+import env from '../config/env.js';
 import {
   sendVerificationEmail,
   sendWelcomeEmail,
@@ -91,9 +92,9 @@ export const register = async (inputData, res = null) => {
     verificationTokenExpiresAt,
   });
 
-  const supportEmail = process.env.EMAIL_USER || process.env.SMTP_USER || 'support@example.com';
+  const supportEmail = env.email.user || env.contact.email;
   const year = new Date().getFullYear();
-  const exploreLink = `${process.env.FRONT_END_BASE_URL || 'http://localhost:2050'}/login`;
+  const exploreLink = `${env.frontendUrl}/login`;
 
   let verificationEmailSent = true;
   if (emailVerificationRequired) {
@@ -153,9 +154,9 @@ export const verify = async (verificationCode, email = null, res = null) => {
     verificationTokenExpiresAt: undefined,
   });
 
-  const logo = process.env.EMAIL_LOGO_URL || '';
-  const exploreLink = `${process.env.FRONT_END_BASE_URL || 'http://localhost:2050'}/jobs`;
-  const supportEmail = process.env.EMAIL_USER || process.env.SMTP_USER || 'support@example.com';
+  const logo = env.email.logoUrl;
+  const exploreLink = `${env.frontendUrl}/jobs`;
+  const supportEmail = env.email.user || env.contact.email;
   const year = new Date().getFullYear();
 
   try {
@@ -388,9 +389,9 @@ export const resendVerificationEmail = async (userId = null, email = null) => {
     verificationTokenExpiresAt,
   });
 
-  const supportEmail = process.env.EMAIL_USER || process.env.SMTP_USER || 'support@example.com';
+  const supportEmail = env.email.user || env.contact.email;
   const year = new Date().getFullYear();
-  const exploreLink = `${process.env.FRONT_END_BASE_URL || 'http://localhost:2050'}/login`;
+  const exploreLink = `${env.frontendUrl}/login`;
 
   try {
     await sendVerificationEmail(
@@ -432,11 +433,10 @@ export const forgotPassword = async (email) => {
     resetpasswordExpiresAt: resetTokenExpiresAt,
   });
 
-  const logo = process.env.EMAIL_LOGO_URL || '';
-  const supportEmail = process.env.EMAIL_USER || process.env.SMTP_USER || 'support@example.com';
+  const logo = env.email.logoUrl;
+  const supportEmail = env.email.user || env.contact.email;
   const year = new Date().getFullYear();
-  const frontendUrl = process.env.CLIENT_URL || process.env.FRONT_END_BASE_URL || 'http://localhost:2050';
-  const resetLink = `${frontendUrl.replace(/\/+$/, '')}/reset-password/${resetToken}`;
+  const resetLink = `${env.frontendUrl}/reset-password/${resetToken}`;
 
   try {
     await sendPasswordResetEmail(
@@ -490,9 +490,9 @@ export const resetPassword = async (token, newPassword, email = null) => {
     resetpasswordExpiresAt: undefined,
   });
 
-  const logo = process.env.EMAIL_LOGO_URL || '';
-  const loginLink = `${process.env.FRONT_END_BASE_URL || 'http://localhost:2050'}/login`;
-  const supportEmail = process.env.EMAIL_USER || process.env.SMTP_USER || 'support@example.com';
+  const logo = env.email.logoUrl;
+  const loginLink = `${env.frontendUrl}/login`;
+  const supportEmail = env.email.user || env.contact.email;
   const year = new Date().getFullYear();
 
   try {

@@ -64,7 +64,7 @@ app.get('/api/v1/docs', (req, res) => {
 
 // Root-level Google OAuth routes from ZIP
 app.get('/auth/google', (req, res, next) => {
-  if (!process.env.GOOGLE_CLIENT_ID || !process.env.GOOGLE_CLIENT_SECRET) {
+  if (!env.google.clientId || !env.google.clientSecret) {
     return res.status(503).json({
       success: false,
       message: 'Google authentication is not configured.',
@@ -76,7 +76,7 @@ app.get('/auth/google', (req, res, next) => {
 app.get(
   '/auth/google/callback',
   (req, res, next) => {
-    if (!process.env.GOOGLE_CLIENT_ID || !process.env.GOOGLE_CLIENT_SECRET) {
+    if (!env.google.clientId || !env.google.clientSecret) {
       return res.redirect('/fail');
     }
     return passport.authenticate('google', {

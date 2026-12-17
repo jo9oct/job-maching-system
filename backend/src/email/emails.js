@@ -1,4 +1,5 @@
 import { client } from '../config/mailtrap.config.js';
+import env from '../config/env.js';
 import {
   VERIFICATION_EMAIL_REQUEST_TEMPLATE,
   WELCOME_EMAIL_REQUEST_TEMPLATE,
@@ -7,7 +8,7 @@ import {
 } from './emailTemplates.js';
 
 const getFromAddress = () => {
-  const fromAddress = process.env.EMAIL_FROM || process.env.EMAIL_USER || process.env.SMTP_USER;
+  const fromAddress = env.email.from || env.email.user;
   if (!fromAddress) {
     throw new Error('Set EMAIL_FROM or SMTP_USER to configure the sender address.');
   }
@@ -28,7 +29,7 @@ export const sendVerificationEmail = async (
   Support_Email,
   year
 ) => {
-  if (process.env.NODE_ENV === 'test') {
+  if (env.nodeEnv === 'test') {
     return { messageId: 'test-verification-id' };
   }
   requireRecipient(email);
@@ -37,7 +38,7 @@ export const sendVerificationEmail = async (
     to: email,
     subject: 'Verify your account',
     html: VERIFICATION_EMAIL_REQUEST_TEMPLATE
-      .replace(/{{logo_url}}/g, process.env.EMAIL_LOGO_URL || '')
+      .replace(/{{logo_url}}/g, env.email.logoUrl)
       .replace(/{{first_name}}/g, FullName || 'User')
       .replace(/{{verification_code}}/g, verificationToken)
       .replace(/{{verification_link}}/g, explore_link || '#')
@@ -55,7 +56,7 @@ export const sendWelcomeEmail = async (
   support_email,
   year
 ) => {
-  if (process.env.NODE_ENV === 'test') {
+  if (env.nodeEnv === 'test') {
     return { messageId: 'test-welcome-id' };
   }
   requireRecipient(email);
@@ -64,7 +65,7 @@ export const sendWelcomeEmail = async (
     to: email,
     subject: 'Welcome to GoldHire',
     html: WELCOME_EMAIL_REQUEST_TEMPLATE
-      .replace(/{{logo_url}}/g, logo || process.env.EMAIL_LOGO_URL || '')
+      .replace(/{{logo_url}}/g, logo || env.email.logoUrl)
       .replace(/{{first_name}}/g, name || 'User')
       .replace(/{{explore_link}}/g, explore_link || '#')
       .replace(/{{support_email}}/g, support_email || 'support@example.com')
@@ -81,7 +82,7 @@ export const sendPasswordResetEmail = async (
   support_email,
   year
 ) => {
-  if (process.env.NODE_ENV === 'test') {
+  if (env.nodeEnv === 'test') {
     return { messageId: 'test-reset-id' };
   }
   requireRecipient(email);
@@ -90,7 +91,7 @@ export const sendPasswordResetEmail = async (
     to: email,
     subject: 'Password Reset Request',
     html: PASSWORD_RESET_REQUEST_TEMPLATE
-      .replace(/{{logo_url}}/g, logo || process.env.EMAIL_LOGO_URL || '')
+      .replace(/{{logo_url}}/g, logo || env.email.logoUrl)
       .replace(/{{first_name}}/g, name || 'User')
       .replace(/{{reset_link}}/g, resetLink || '#')
       .replace(/{{support_email}}/g, support_email || 'support@example.com')
@@ -107,7 +108,7 @@ export const sendResetSuccessEmail = async (
   support_email,
   year
 ) => {
-  if (process.env.NODE_ENV === 'test') {
+  if (env.nodeEnv === 'test') {
     return { messageId: 'test-success-id' };
   }
   requireRecipient(email);
@@ -116,7 +117,7 @@ export const sendResetSuccessEmail = async (
     to: email,
     subject: 'Password Reset Successful',
     html: PASSWORD_RESET_SUCCESS_REQUEST_TEMPLATE
-      .replace(/{{logo_url}}/g, logo || process.env.EMAIL_LOGO_URL || '')
+      .replace(/{{logo_url}}/g, logo || env.email.logoUrl)
       .replace(/{{first_name}}/g, name || 'User')
       .replace(/{{login_link}}/g, login_link || '#')
       .replace(/{{support_email}}/g, support_email || 'support@example.com')

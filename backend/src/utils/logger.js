@@ -1,3 +1,5 @@
+import env from '../config/env.js';
+
 const sanitizeMetadata = (metadata) => {
   if (!metadata || typeof metadata !== 'object') {
     return metadata;
@@ -72,7 +74,7 @@ const writeLog = (level, message, metadata = undefined) => {
 
 export const logger = {
   debug(message, metadata) {
-    if (process.env.NODE_ENV !== 'production') {
+    if (env.nodeEnv !== 'production') {
       writeLog('debug', message, metadata);
     }
   },

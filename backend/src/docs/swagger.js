@@ -12,8 +12,8 @@ const swaggerDocument = {
 
   servers: [
     {
-      url: `http://localhost:${env.port || 5000}/api/v1`,
-      description: 'Local development server',
+      url: `${env.appUrl}/api/v1`,
+      description: 'Configured API server',
     },
   ],
 

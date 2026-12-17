@@ -1,5 +1,6 @@
 import jwt from 'jsonwebtoken';
 import userRepository from '../repositories/user.repository.js';
+import env from '../config/env.js';
 
 const getTokenCandidates = (req) => {
   const authHeader = req.headers?.authorization;
@@ -19,22 +20,18 @@ const getTokenCandidates = (req) => {
 export const extractToken = (req) => getTokenCandidates(req)[0] || null;
 
 const verifyToken = (token) => {
-  const secretKey =
-    process.env.Refresh_Secret_Key ||
-    process.env.JWT_SECRET ||
-    'replace_with_a_long_random_secret';
+  const secretKeys = [...new Set([env.jwt.refreshSecret, env.jwt.secret])];
+  let verificationError;
 
-  try {
-    return jwt.verify(token, secretKey);
-  } catch (verifyErr) {
-    if (
-      process.env.JWT_SECRET &&
-      process.env.JWT_SECRET !== secretKey
-    ) {
-      return jwt.verify(token, process.env.JWT_SECRET);
+  for (const secretKey of secretKeys) {
+    try {
+      return jwt.verify(token, secretKey);
+    } catch (error) {
+      verificationError = error;
     }
-    throw verifyErr;
   }
+
+  throw verificationError;
 };
 
 const resolveAuthenticatedUser = async (req) => {

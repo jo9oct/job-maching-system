@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
 import chapaConfig from '../config/chapa.js';
+import env from '../config/env.js';
 
 const getSignature = (req) =>
   req.headers['x-chapa-signature'] ||
@@ -18,7 +19,7 @@ const chapaWebhookMiddleware = (
 
   // In development or test mode, allow manual webhook testing if no signature header is sent
   if (!signature) {
-    if (process.env.NODE_ENV !== 'production') {
+    if (env.nodeEnv !== 'production') {
       return next();
     }
 

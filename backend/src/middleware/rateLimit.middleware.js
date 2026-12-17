@@ -1,4 +1,5 @@
 import rateLimit from 'express-rate-limit';
+import env from '../config/env.js';
 
 const createRateLimiter = ({
   windowMs = 15 * 60 * 1000,
@@ -19,7 +20,7 @@ const createRateLimiter = ({
     },
   });
 
-const isDev = process.env.NODE_ENV !== 'production';
+const isDev = env.nodeEnv !== 'production';
 
 export const authRateLimiter = createRateLimiter({
   windowMs: 15 * 60 * 1000,

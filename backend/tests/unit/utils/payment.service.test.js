@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, jest, test } from '@jest/globals';
+import { beforeEach, describe, expect, jest, test } from '@jest/globals';
 
 const mockPaymentRepository = {
   findByTxRef: jest.fn(),
@@ -15,8 +15,6 @@ const mockPayment = {
   txRef: 'transaction-reference',
   status: 'pending',
 };
-const originalClientUrl = process.env.CLIENT_URL;
-
 jest.unstable_mockModule('../../../src/repositories/payment.repository.js', () => ({
   default: mockPaymentRepository,
 }));
@@ -33,7 +31,7 @@ jest.unstable_mockModule('../../../src/config/chapa.js', () => ({
 }));
 
 jest.unstable_mockModule('../../../src/config/env.js', () => ({
-  default: { nodeEnv: 'test' },
+  default: { nodeEnv: 'test', frontendUrl: 'https://app.example.org' },
 }));
 
 jest.unstable_mockModule('../../../src/services/platformSettings.service.js', () => ({
@@ -64,7 +62,6 @@ const { default: paymentService } = await import('../../../src/services/payment.
 describe('Payment Service subscription return URL', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    process.env.CLIENT_URL = 'https://app.example.org';
     mockPaymentRepository.findByTxRef.mockResolvedValue(null);
     mockPaymentRepository.create.mockResolvedValue(mockPayment);
     mockPaymentRepository.updateById.mockResolvedValue(mockPayment);
@@ -72,14 +69,6 @@ describe('Payment Service subscription return URL', () => {
       status: 'success',
       data: { checkout_url: 'https://checkout.chapa.co/session' },
     });
-  });
-
-  afterEach(() => {
-    if (originalClientUrl === undefined) {
-      delete process.env.CLIENT_URL;
-    } else {
-      process.env.CLIENT_URL = originalClientUrl;
-    }
   });
 
   test('returns subscription payments to the frontend with the transaction reference', async () => {

@@ -4,7 +4,7 @@ import env from './env.js';
 
 const parseOrigins = () => {
   const list = [];
-  const configured = env.cors?.origin || process.env.CORS_ORIGIN;
+  const configured = env.cors?.origin;
   if (configured) {
     if (Array.isArray(configured)) {
       list.push(...configured);
@@ -13,8 +13,8 @@ const parseOrigins = () => {
     }
   }
 
-  if (process.env.CLIENT_URL) list.push(process.env.CLIENT_URL);
-  if (process.env.FRONT_END_BASE_URL) list.push(process.env.FRONT_END_BASE_URL);
+  if (env.clientUrl) list.push(env.clientUrl);
+  if (env.frontendUrl) list.push(env.frontendUrl);
 
   return list
     .map((origin) => String(origin).trim().replace(/\/$/, ''))
@@ -42,7 +42,7 @@ const isLocalOrLanOrigin = (origin) => {
 
 const corsMiddleware = (app) => {
   const allowedOrigins = parseOrigins();
-  const isDev = (env.nodeEnv || process.env.NODE_ENV) !== 'production';
+  const isDev = env.nodeEnv !== 'production';
 
   const corsOptions = {
     origin(origin, callback) {

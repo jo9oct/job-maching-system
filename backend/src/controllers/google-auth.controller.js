@@ -12,8 +12,8 @@ function makeUniqueUsername(baseName) {
   return `${cleaned}${randomNum}`;
 }
 
-const clientID = process.env.GOOGLE_CLIENT_ID;
-const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
+const clientID = env.google.clientId;
+const clientSecret = env.google.clientSecret;
 
 if (clientID && clientSecret) {
   if (!env.google.callbackUrl) {
@@ -102,8 +102,7 @@ export const intro = (req, res) => {
 export const googleCallback = async (req, res) => {
   generateTokenAndSetCookie(res, req.user._id, req.user.tokenVersion || 0);
 
-  const frontendURL = (process.env.FRONT_END_BASE_URL || 'http://localhost:2050').replace(/\/+$/, '');
-  return res.redirect(`${frontendURL}/auth/callback`);
+  return res.redirect(`${env.frontendUrl}/auth/callback`);
 };
 
 export const Profile = (req, res) => {

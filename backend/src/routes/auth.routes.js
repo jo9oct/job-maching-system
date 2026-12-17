@@ -13,6 +13,7 @@ import validationMiddleware from '../middleware/validation.middleware.js';
 import authValidator from '../validators/auth.validator.js';
 import userValidator from '../validators/user.validator.js';
 import asyncHandler from '../utils/asyncHandler.js';
+import env from '../config/env.js';
 
 const router = Router();
 
@@ -234,7 +235,7 @@ router.delete(
 
 // Google OAuth
 router.get('/google', (req, res, next) => {
-  if (!process.env.GOOGLE_CLIENT_ID || !process.env.GOOGLE_CLIENT_SECRET) {
+  if (!env.google.clientId || !env.google.clientSecret) {
     return res.status(503).json({
       success: false,
       message: 'Google authentication is not configured.',
@@ -246,7 +247,7 @@ router.get('/google', (req, res, next) => {
 router.get(
   '/google/callback',
   (req, res, next) => {
-    if (!process.env.GOOGLE_CLIENT_ID || !process.env.GOOGLE_CLIENT_SECRET) {
+    if (!env.google.clientId || !env.google.clientSecret) {
       return res.redirect('/api/v1/auth/fail');
     }
     return passport.authenticate('google', {

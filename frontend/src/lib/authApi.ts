@@ -1,17 +1,10 @@
 import axios, { AxiosError } from "axios";
 
-// Environment-aware API base URL (uses relative /api/v1 in browser for seamless Vite proxying, or explicit VITE_API_URL)
-const resolveBaseUrl = (): string => {
-  if (import.meta.env.VITE_API_URL) {
-    return import.meta.env.VITE_API_URL as string;
-  }
-  if (typeof window !== "undefined") {
-    return "/api/v1";
-  }
-  return "http://localhost:4090/api/v1";
-};
+const API_BASE_URL = import.meta.env.VITE_API_URL;
 
-const API_BASE_URL = resolveBaseUrl();
+if (!API_BASE_URL) {
+  throw new Error("Missing required frontend environment variable VITE_API_URL.");
+}
 
 export const getGoogleAuthUrl = (): string => {
   const baseUrl = API_BASE_URL.replace(/\/+$/, "");

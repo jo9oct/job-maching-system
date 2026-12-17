@@ -61,8 +61,7 @@ const normalizeError = (error) => {
     const statusCode = error.statusCode || error.status;
     const hasClientErrorStatus =
       statusCode >= 400 && statusCode < 500;
-    const isProduction =
-      process.env.NODE_ENV === 'production';
+    const isProduction = process.env.NODE_ENV === 'production';
     const shouldExposeMessage =
       error.isOperational ||
       hasClientErrorStatus ||

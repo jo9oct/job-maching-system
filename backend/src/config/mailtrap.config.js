@@ -1,29 +1,24 @@
 import nodemailer from 'nodemailer';
-import dotenv from 'dotenv';
-
-dotenv.config();
+import env from './env.js';
 
 const createTransporter = () => {
-  const host = process.env.EMAIL_HOST || process.env.SMTP_HOST;
-  const user = process.env.EMAIL_USER || process.env.SMTP_USER;
-  const pass = process.env.EMAIL_PASSWORD || process.env.SMTP_PASS;
+  const { host, user, password, port } = env.email;
 
-  if (process.env.NODE_ENV === 'test') {
+  if (env.nodeEnv === 'test') {
     return nodemailer.createTransport({ jsonTransport: true });
   }
 
-  if (!host || !user || !pass) {
+  if (!host || !user || !password) {
     return null;
   }
 
-  const port = Number(process.env.EMAIL_PORT || process.env.SMTP_PORT) || 587;
   return nodemailer.createTransport({
     host,
     port,
     secure: port === 465,
     auth: {
       user,
-      pass,
+      pass: password,
     },
   });
 };

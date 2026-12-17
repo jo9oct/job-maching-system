@@ -11,7 +11,7 @@ const securityMiddleware = (app) => {
     })
   );
 
-  const isDev = (env.nodeEnv || process.env.NODE_ENV) !== 'production';
+  const isDev = env.nodeEnv !== 'production';
 
   const windowMs = Number(
     env.rateLimit?.windowMs || 15 * 60 * 1000
