@@ -11,4 +11,4 @@ COPY --chown=node:node src ./src
 USER node
 EXPOSE 4090
 
-CMD ["npm", "start"]
+CMD ["node", "src/server.js"]
