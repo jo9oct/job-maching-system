@@ -1,0 +1,14 @@
+.env*
+*.env
+node_modules
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+*.log
+.git
+.vscode
+.idea
+coverage
+jest-cache
+tests
+uploads

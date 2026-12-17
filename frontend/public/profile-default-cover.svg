@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" role="img" aria-labelledby="title">
+  <title id="title">Peaceful mountain and meadow landscape</title>
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#87c8d0"/>
+      <stop offset="1" stop-color="#f6d79a"/>
+    </linearGradient>
+    <linearGradient id="meadow" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9bc78a"/>
+      <stop offset="1" stop-color="#4f8064"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="360" fill="url(#sky)"/>
+  <circle cx="930" cy="92" r="45" fill="#fff1bc" opacity=".92"/>
+  <path d="M0 226 170 90l176 145 179-170 220 171 170-144 285 178v90H0z" fill="#72939a" opacity=".65"/>
+  <path d="m0 260 195-127 202 147 207-165 217 169 178-126 201 112v90H0z" fill="#537d7d"/>
+  <path d="m144 165 51-32 48 35-25-9-21 7-17-12-17 16zM542 155l62-40 56 44-29-12-20 8-19-15-22 17zM891 174l108-76 83 66-39-17-27 12-28-19-34 25z" fill="#f1eee0" opacity=".85"/>
+  <path d="M0 258c160-34 278-8 430 25s301 20 430-14 228-29 340 9v82H0z" fill="#80aa79"/>
+  <path d="M0 295c184-31 298 16 452 28s268-33 420-25 222 29 328 12v50H0z" fill="url(#meadow)"/>
+  <path d="M0 326c190-29 343 16 518 14s340-43 682-8v28H0z" fill="#426d59" opacity=".75"/>
+</svg>

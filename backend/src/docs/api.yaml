@@ -1,0 +1,918 @@
+openapi: 3.0.3
+
+info:
+  title: Job and Professional Networking Platform API
+  version: 1.0.0
+  description: >
+    REST API for jobs, applications, professional networking,
+    AI-powered features, subscriptions, payments, advertisements,
+    media, reports, and administration.
+
+servers:
+  - url: http://localhost:5000/api/v1
+    description: Local development server
+
+tags:
+  - name: Authentication
+  - name: Users
+  - name: Jobs
+  - name: Applications
+  - name: Recommendations
+  - name: Payments
+  - name: Subscriptions
+  - name: Messages
+  - name: Connections
+  - name: Posts
+  - name: Notifications
+  - name: Media
+  - name: Advertisements
+  - name: Reports
+  - name: Administration
+  - name: Audit Logs
+  - name: Platform Settings
+  - name: Contact
+  - name: Feedback
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+paths:
+  /contact:
+    post:
+      tags:
+        - Contact
+      summary: Send a message to GoldHire support
+      description: Publicly available, rate-limited support contact form. Delivery uses the backend SMTP configuration.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, email, subject, message]
+              properties:
+                name:
+                  type: string
+                  maxLength: 120
+                email:
+                  type: string
+                  format: email
+                  maxLength: 254
+                subject:
+                  type: string
+                  maxLength: 160
+                message:
+                  type: string
+                  maxLength: 5000
+      responses:
+        '200':
+          description: Message sent to support
+        '400':
+          description: Invalid contact form data
+        '429':
+          description: Contact rate limit exceeded
+        '503':
+          description: Email delivery is not configured
+
+  /feedback:
+    post:
+      tags:
+        - Feedback
+      summary: Submit public or authenticated feedback
+      description: Creates feedback for a visitor or current account. Submission is rate-limited.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [category, subject, message]
+              properties:
+                category:
+                  type: string
+                  enum: [feature_suggestion, bug_report, user_experience, general_suggestion]
+                subject:
+                  type: string
+                  maxLength: 160
+                message:
+                  type: string
+                  maxLength: 5000
+                name:
+                  type: string
+                  maxLength: 120
+                email:
+                  type: string
+                  format: email
+                  maxLength: 254
+                website:
+                  type: string
+                  maxLength: 0
+      responses:
+        '201':
+          description: Feedback submitted
+        '400':
+          description: Invalid feedback data
+        '429':
+          description: Feedback submission rate limit exceeded
+
+  /feedback/mine:
+    get:
+      tags:
+        - Feedback
+      summary: List feedback submitted by the current user
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: The current user's feedback and moderation status
+        '401':
+          description: Authentication required
+
+  /feedback/admin:
+    get:
+      tags:
+        - Feedback
+      summary: List all feedback for administrators
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: category
+          in: query
+          schema:
+            type: string
+            enum: [feature_suggestion, bug_report, user_experience, general_suggestion]
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [pending, under_review, resolved, rejected]
+      responses:
+        '200':
+          description: Filtered feedback records
+        '403':
+          description: Administrator access required
+
+  /feedback/admin/{feedbackId}:
+    patch:
+      tags:
+        - Feedback
+      summary: Update feedback status or respond as an administrator
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: feedbackId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                status:
+                  type: string
+                  enum: [pending, under_review, resolved, rejected]
+                adminResponse:
+                  type: string
+                  maxLength: 5000
+      responses:
+        '200':
+          description: Feedback updated
+        '403':
+          description: Administrator access required
+
+  /auth/register:
+    post:
+      tags:
+        - Authentication
+      summary: Register a new user
+      description: Creates one account with either the job_seeker or employer role. Existing accounts must authenticate before adding a workspace through /auth/select-role.
+      responses:
+        '201':
+          description: User registered successfully
+        '400':
+          description: Validation error or an existing account requiring authentication
+
+  /auth/select-role:
+    patch:
+      tags:
+        - Authentication
+      summary: Add or select a workspace for the authenticated account
+      description: Adds job_seeker or employer to the authenticated user's roles if missing, then selects it as the active workspace. It never creates a second account.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Workspace selected or added
+        '401':
+          description: Authentication required
+        '403':
+          description: Account is not permitted to add a workspace
+
+  /auth/login:
+    post:
+      tags:
+        - Authentication
+      summary: Authenticate a user
+      responses:
+        '200':
+          description: Login successful
+        '401':
+          description: Invalid credentials
+
+  /auth/me:
+    get:
+      tags:
+        - Authentication
+      summary: Get authenticated user
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Authenticated user returned
+        '401':
+          description: Authentication required
+
+  /users/me:
+    get:
+      tags:
+        - Users
+      summary: Get current user
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: User returned
+    patch:
+      tags:
+        - Users
+      summary: Update current user preferences
+      description: Pro subscribers may set advertisementPreferences.showAds to control whether ad placements are displayed. Free users always see ads.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                advertisementPreferences:
+                  type: object
+                  properties:
+                    showAds:
+                      type: boolean
+      responses:
+        '200':
+          description: User preferences updated
+        '403':
+          description: Changing ad visibility requires an active Pro subscription
+
+  /users/me/profile-views:
+    get:
+      tags:
+        - Users
+      summary: Get current user's unique profile view count
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Profile view count returned
+
+  /users/{userId}:
+    get:
+      tags:
+        - Users
+      summary: Get a public profile and record a unique view
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Public profile returned
+        '404':
+          description: User not found
+
+  /jobs:
+    get:
+      tags:
+        - Jobs
+      summary: Search jobs
+      responses:
+        '200':
+          description: Jobs returned
+
+    post:
+      tags:
+        - Jobs
+      summary: Create a job
+      description: When admin approval is enabled, publication requests remain in draft until approved. Automatic expiration applies to newly published jobs when configured.
+      security:
+        - bearerAuth: []
+      responses:
+        '201':
+          description: Job created
+
+  /applications:
+    get:
+      tags:
+        - Applications
+      summary: Get applications
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Applications returned
+
+    post:
+      tags:
+        - Applications
+      summary: Submit an application
+      security:
+        - bearerAuth: []
+      responses:
+        '201':
+          description: Application created
+
+  /recommendations:
+    get:
+      tags:
+        - Recommendations
+      summary: Get AI recommendations
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Recommendations returned
+
+  /recommendations/features:
+    get:
+      tags:
+        - Recommendations
+      summary: Get AI feature availability and matching threshold
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Current AI feature settings
+
+  /recommendations/screen-resume:
+    post:
+      tags:
+        - Recommendations
+      summary: Screen an application resume against its job
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - applicationId
+              properties:
+                applicationId:
+                  type: string
+                  pattern: '^[0-9a-fA-F]{24}$'
+      responses:
+        '200':
+          description: Resume screening result saved to the application
+
+  /payments/initialize:
+    post:
+      tags:
+        - Payments
+      summary: Initialize Chapa payment
+      security:
+        - bearerAuth: []
+      responses:
+        '201':
+          description: Payment initialized
+
+  /payments/verify:
+    get:
+      tags:
+        - Payments
+      summary: Verify Chapa transaction
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Payment verification result
+
+  /subscriptions:
+    get:
+      tags:
+        - Subscriptions
+      summary: Get subscriptions
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Subscriptions returned
+
+    post:
+      tags:
+        - Subscriptions
+      summary: Create subscription
+      security:
+        - bearerAuth: []
+      responses:
+        '201':
+          description: Subscription initialized
+
+  /subscriptions/plans:
+    get:
+      tags:
+        - Subscriptions
+      summary: Get the configured Free and Pro plans
+      responses:
+        '200':
+          description: Plans, prices, durations, features, and limits
+
+  /subscriptions/current:
+    get:
+      tags:
+        - Subscriptions
+      summary: Get the current or most recent subscription
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Current subscription or most recent history item
+
+  /subscriptions/access:
+    get:
+      tags:
+        - Subscriptions
+      summary: Get effective plan access and remaining usage
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Effective plan, enabled features, limits, and reset periods
+
+  /subscriptions/verify:
+    post:
+      tags:
+        - Subscriptions
+      summary: Verify subscription payment before activation
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [txRef]
+              properties:
+                txRef:
+                  type: string
+      responses:
+        '200':
+          description: Verified payment and activated subscription, if successful
+
+  /messages:
+    get:
+      tags:
+        - Messages
+      summary: Get messages
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Messages returned
+
+    post:
+      tags:
+        - Messages
+      summary: Send message
+      security:
+        - bearerAuth: []
+      responses:
+        '201':
+          description: Message sent
+
+  /connections:
+    get:
+      tags:
+        - Connections
+      summary: Get connections
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Connections returned
+
+    post:
+      tags:
+        - Connections
+      summary: Send connection request
+      security:
+        - bearerAuth: []
+      responses:
+        '201':
+          description: Connection created
+
+  /posts:
+    get:
+      tags:
+        - Posts
+      summary: Get posts
+      responses:
+        '200':
+          description: Posts returned
+
+    post:
+      tags:
+        - Posts
+      summary: Create post
+      security:
+        - bearerAuth: []
+      responses:
+        '201':
+          description: Post created or held for moderation
+
+  /posts/ai-assist:
+    post:
+      tags:
+        - Posts
+      summary: Generate an editable post draft
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                content:
+                  type: string
+                  maxLength: 3000
+      responses:
+        '200':
+          description: AI-generated post draft
+
+  /notifications:
+    get:
+      tags:
+        - Notifications
+      summary: Get notifications
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Notifications returned
+
+  /media:
+    post:
+      tags:
+        - Media
+      summary: Upload media and extract resume text
+      description: >-
+        Supported PDF, DOC, DOCX, and text resumes are scanned for readable text,
+        which is stored with the authenticated user's media record for application
+        screening.
+      security:
+        - bearerAuth: []
+      responses:
+        '201':
+          description: Media uploaded
+
+  /advertisements:
+    get:
+      tags:
+        - Advertisements
+      summary: Get advertisements
+      responses:
+        '200':
+          description: Advertisements returned
+
+    post:
+      tags:
+        - Advertisements
+      summary: Create advertisement
+      security:
+        - bearerAuth: []
+      responses:
+        '201':
+          description: Advertisement created
+
+  /reports:
+    get:
+      tags:
+        - Reports
+      summary: Get reports
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Reports returned
+
+    post:
+      tags:
+        - Reports
+      summary: Submit an individual content report
+      description: >
+        Reports are stored separately and each user may report a content item only once.
+        A serious_threat report requires at least 20 characters of detail and is routed
+        to active administrators immediately, regardless of the normal case threshold.
+      security:
+        - bearerAuth: []
+      responses:
+        '201':
+          description: Report created
+        '409':
+          description: The current user has already reported this content
+
+  /admin/reports/cases:
+    get:
+      tags:
+        - Administration
+      summary: List grouped moderation cases
+      description: >
+        Cases are grouped by target and counted by distinct reporters. Non-urgent
+        cases appear only after three distinct users report them. Serious-threat
+        cases bypass that threshold. Priorities are normal (3-4), high (5-9), and
+        critical (10 or more) distinct reporters.
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: query
+          name: targetType
+          schema:
+            type: string
+        - in: query
+          name: reason
+          schema:
+            type: string
+        - in: query
+          name: minReports
+          description: Optional higher threshold; values below three do not lower the default.
+          schema:
+            type: integer
+        - in: query
+          name: status
+          schema:
+            type: string
+        - in: query
+          name: page
+          schema:
+            type: integer
+        - in: query
+          name: limit
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Grouped cases with distinct reporter counts, reasons, and reported content returned
+        '403':
+          description: Administrator access required
+
+  /admin/reports/cases/{targetType}/{targetId}:
+    get:
+      tags:
+        - Administration
+      summary: Get a report case and its paginated reports
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: targetType
+          required: true
+          schema:
+            type: string
+        - in: path
+          name: targetId
+          required: true
+          schema:
+            type: string
+        - in: query
+          name: page
+          schema:
+            type: integer
+        - in: query
+          name: limit
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Case details, reported content, and individual report reasons returned
+        '403':
+          description: Administrator access required
+    patch:
+      tags:
+        - Administration
+      summary: Record a moderation decision
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: targetType
+          required: true
+          schema:
+            type: string
+        - in: path
+          name: targetId
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - status
+              properties:
+                status:
+                  type: string
+                  enum: [under_review, resolved, dismissed]
+                action:
+                  type: string
+                  enum: [none, warn_user, restrict_account, remove_content]
+                resolution:
+                  type: string
+      responses:
+        '200':
+          description: Moderation decision recorded
+        '403':
+          description: Administrator access required
+
+  /admin/media/posts:
+    get:
+      tags:
+        - Administration
+      summary: List media posts with report counts
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: query
+          name: status
+          schema:
+            type: string
+            enum: [active, removed]
+        - in: query
+          name: search
+          schema:
+            type: string
+        - in: query
+          name: page
+          schema:
+            type: integer
+        - in: query
+          name: limit
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Media posts returned
+        '403':
+          description: Administrator access required
+
+  /admin/media/posts/{id}/moderation:
+    patch:
+      tags:
+        - Administration
+      summary: Remove or restore a media post
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - removed
+              properties:
+                removed:
+                  type: boolean
+                reason:
+                  type: string
+      responses:
+        '200':
+          description: Media moderation completed
+        '403':
+          description: Administrator access required
+
+  /admin/dashboard:
+    get:
+      tags:
+        - Administration
+      summary: Get administration dashboard
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Dashboard returned
+        '403':
+          description: Administrator access required
+
+  /admin/settings/{key}:
+    put:
+      tags:
+        - Administration
+      summary: Create or replace a system setting
+      description: Atomically creates the setting if missing or replaces its value and metadata if it exists.
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: key
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - value
+              properties:
+                value: {}
+                description:
+                  type: string
+                category:
+                  type: string
+                isPublic:
+                  type: boolean
+      responses:
+        '200':
+          description: Setting created or updated
+        '400':
+          description: Invalid setting value
+        '403':
+          description: Administrator access required
+
+  /platform-settings:
+    get:
+      tags:
+        - Platform Settings
+      summary: Get public platform settings
+      description: Returns whitelisted runtime settings used by the public application.
+      responses:
+        '200':
+          description: Public platform settings returned
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    type: object
+                    properties:
+                      maintenanceMode:
+                        type: boolean
+                      maintenanceMessage:
+                        type: string
+                      registrationOpen:
+                        type: boolean
+                      emailVerificationRequired:
+                        type: boolean
+                      platformFeePercent:
+                        type: number
+                      currency:
+                        type: string
+                        enum: [ETB, USD]
+                      maxUploadSizeMb:
+                        type: integer
+                      maxMessageAttachmentSizeMb:
+                        type: integer
+
+  /audit-logs:
+    get:
+      tags:
+        - Audit Logs
+      summary: Get audit logs
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Audit logs returned
