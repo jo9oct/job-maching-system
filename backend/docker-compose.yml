@@ -5,15 +5,25 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+
+    container_name: job-matching-backend-api
+
+    command: ["node", "src/server.js"]
+
     restart: unless-stopped
+
     init: true
+
     env_file:
       - .env
+
     environment:
       NODE_ENV: ${NODE_ENV:-production}
       PORT: ${PORT:-4090}
+
     ports:
       - "127.0.0.1:${PORT:-4090}:${PORT:-4090}"
+
     healthcheck:
       test:
         - CMD
@@ -24,8 +34,11 @@ services:
       timeout: 5s
       retries: 5
       start_period: 30s
+
     security_opt:
       - no-new-privileges:true
+
     cap_drop:
       - ALL
+
     stop_grace_period: 30s
