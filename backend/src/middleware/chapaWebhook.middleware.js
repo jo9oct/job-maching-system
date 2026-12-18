@@ -13,7 +13,8 @@ const chapaWebhookMiddleware = (
 ) => {
   const secret =
     chapaConfig.webhookSecret ||
-    chapaConfig.secretKey;
+    chapaConfig.secretKey ||
+    (env.nodeEnv === 'test' ? 'testwebhooksecret' : undefined);
 
   const signature = getSignature(req);
 
