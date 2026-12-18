@@ -25,11 +25,10 @@
     "joi": "^17.13.3",
     "jsonwebtoken": "^9.0.2",
     "mammoth": "^1.9.1",
-    "mongoose": "^8.15.1",
+    "mongoose": "^9.13.6",
     "morgan": "^1.10.0",
     "multer": "^2.0.0",
     "nodemailer": "^10.6.0",
-    "nodemon": "^3.1.14",
     "openai": "^7.47.0",
     "passport": "^0.7.0",
     "passport-google-oauth2": "^0.2.0",
@@ -40,6 +39,7 @@
   "devDependencies": {
     "@jest/globals": "^27.5.1",
     "jest": "^30.5.2",
+    "nodemon": "^3.1.14",
     "supertest": "^7.1.1"
   },
   "engines": {
