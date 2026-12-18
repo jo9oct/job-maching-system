@@ -1,0 +1,147 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - master
+  pull_request:
+    branches:
+      - master
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      frontend: ${{ steps.filter.outputs.frontend }}
+      backend: ${{ steps.filter.outputs.backend }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Detect changed applications
+        id: filter
+        uses: dorny/paths-filter@v3
+        with:
+          token: ${{ github.token }}
+          filters: |
+            frontend:
+              - 'frontend/**'
+              - 'README.md'
+              - '.gitignore'
+              - '.github/workflows/**'
+            backend:
+              - 'backend/**'
+              - 'README.md'
+              - '.gitignore'
+              - '.github/workflows/**'
+            frontend_deploy:
+              - 'frontend/**'
+            backend_deploy:
+              - 'backend/**'
+
+      - name: Save change flags for deployment workflows
+        env:
+          FRONTEND_CHANGED: ${{ steps.filter.outputs.frontend }}
+          BACKEND_CHANGED: ${{ steps.filter.outputs.backend }}
+          FRONTEND_DEPLOY_CHANGED: ${{ steps.filter.outputs.frontend_deploy }}
+          BACKEND_DEPLOY_CHANGED: ${{ steps.filter.outputs.backend_deploy }}
+        run: |
+          mkdir -p changes
+          printf 'frontend=%s\nbackend=%s\nfrontend_deploy=%s\nbackend_deploy=%s\n' \
+            "$FRONTEND_CHANGED" "$BACKEND_CHANGED" \
+            "$FRONTEND_DEPLOY_CHANGED" "$BACKEND_DEPLOY_CHANGED" > changes/apps.txt
+
+      - name: Upload change flags
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-change-flags
+          path: changes/apps.txt
+          if-no-files-found: error
+          retention-days: 7
+
+  frontend:
+    needs: changes
+    if: needs.changes.outputs.frontend == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: frontend
+    env:
+      VITE_API_URL: /api/v1
+      VITE_BACKEND_URL: http://localhost:4090
+      VITE_PORT: 2050
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run ESLint
+        run: npm run lint
+
+      - name: Run frontend tests
+        run: npm test
+
+      - name: Build frontend
+        run: npm run build
+
+  backend:
+    needs: changes
+    if: needs.changes.outputs.backend == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      NODE_ENV: test
+      APP_URL: http://localhost:4090
+      FRONT_END_BASE_URL: http://localhost:2050
+      MONGODB_URI: mongodb://127.0.0.1:27017/goldhire_ci
+      JWT_SECRET: ci-only-secret-value-that-is-not-used-in-production
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Check backend JavaScript syntax
+        run: |
+          while IFS= read -r -d '' file; do
+            node --check "$file"
+          done < <(find src -type f -name '*.js' -print0)
+
+      - name: Run backend tests and coverage verification
+        run: npm run verify
